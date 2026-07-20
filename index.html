@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemcorner — Stones for the Bench and the Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d1210;
+    --surface:#161c19;
+    --surface-2:#1e2622;
+    --paper:#f1ecde;
+    --ivory:#ede7d8;
+    --stone:#948f7d;
+    --stone-dim:#5c584c;
+    --gold:#c9a24b;
+    --gold-bright:#e3c572;
+    --ruby:#9c2b43;
+    --emerald:#2f6b4c;
+    --sapphire:#3a5f95;
+    --tourmaline:#3e8d78;
+    --spinel:#a23b72;
+    --line:rgba(201,162,75,0.22);
+    --facet: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    --facet-sm: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--ivory);
+    font-family:'Inter',sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+  h1,h2,h3,h4{font-family:'Fraunces',serif; font-weight:500; letter-spacing:-0.01em;}
+  a{color:inherit; text-decoration:none;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--gold);
+  }
+  .wrap{max-width:1240px; margin:0 auto; padding:0 32px;}
+  section{padding:120px 0;}
+  @media (max-width:720px){ section{padding:76px 0;} .wrap{padding:0 20px;} }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(13,18,16,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    max-width:1240px; margin:0 auto; padding:18px 32px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Fraunces',serif; font-size:1.15rem; font-weight:600; letter-spacing:0.01em;
+  }
+  .logo svg{width:22px; height:22px;}
+  .navlinks{display:flex; gap:34px; align-items:center;}
+  .navlinks a{
+    font-size:0.86rem; color:var(--stone); transition:color 0.25s;
+    position:relative;
+  }
+  .navlinks a:hover{color:var(--gold-bright);}
+  .navlinks a:focus-visible, a:focus-visible, button:focus-visible{outline:1px solid var(--gold-bright); outline-offset:3px;}
+  .nav-cta{
+    font-size:0.8rem; padding:10px 20px;
+    background:var(--gold); color:var(--ink); font-weight:600;
+    clip-path:var(--facet-sm);
+    transition:background 0.25s;
+  }
+  .nav-cta:hover{background:var(--gold-bright);}
+  @media (max-width:860px){ .navlinks{display:none;} }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:170px 0 100px;
+    display:grid; grid-template-columns:1.05fr 0.95fr; gap:40px; align-items:center;
+    position:relative;
+  }
+  @media (max-width:960px){ .hero{grid-template-columns:1fr; padding-top:140px;} }
+  .hero h1{
+    font-size:clamp(2.6rem, 5vw, 4.1rem);
+    line-height:1.03;
+    color:var(--ivory);
+  }
+  .hero h1 em{font-style:italic; color:var(--gold-bright);}
+  .hero p.lede{
+    margin-top:26px; max-width:480px; font-size:1.08rem; color:var(--stone);
+  }
+  .hero-ctas{display:flex; gap:16px; margin-top:38px; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--gold); color:var(--ink); font-weight:600; font-size:0.92rem;
+    padding:15px 28px; clip-path:var(--facet); transition:background 0.25s, transform 0.2s;
+  }
+  .btn-primary:hover{background:var(--gold-bright); transform:translateY(-1px);}
+  .btn-ghost{
+    border:1px solid var(--line); color:var(--ivory); font-size:0.92rem; font-weight:500;
+    padding:15px 28px; clip-path:var(--facet); transition:border-color 0.25s, color 0.25s;
+  }
+  .btn-ghost:hover{border-color:var(--gold); color:var(--gold-bright);}
+
+  .gem-stage{
+    position:relative; aspect-ratio:1/1; max-width:480px; margin:0 auto;
+  }
+  .gem-stage svg{width:100%; height:100%;}
+  .facet{transition:opacity 0.15s ease-out, fill-opacity 0.15s ease-out;}
+
+  .hero-caption{
+    margin-top:18px; text-align:center; font-family:'IBM Plex Mono',monospace;
+    font-size:0.7rem; color:var(--stone-dim); letter-spacing:0.08em;
+  }
+
+  /* ---------- TRUST BAR ---------- */
+  .trustbar{
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    padding:34px 0;
+  }
+  .trustbar .wrap{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:24px;
+  }
+  @media (max-width:760px){ .trustbar .wrap{grid-template-columns:repeat(2,1fr);} }
+  .trust-item{text-align:center; font-size:0.82rem; color:var(--stone); font-family:'IBM Plex Mono',monospace; letter-spacing:0.02em;}
+  .trust-item strong{display:block; color:var(--gold-bright); font-family:'Fraunces',serif; font-size:1.5rem; font-weight:500; margin-bottom:4px;}
+
+  /* ---------- SECTION HEAD ---------- */
+  .section-head{max-width:640px; margin-bottom:56px;}
+  .section-head h2{font-size:clamp(1.8rem, 3vw, 2.6rem); margin-top:12px;}
+  .section-head p{color:var(--stone); margin-top:14px; font-size:1.02rem;}
+
+  /* ---------- PARCEL / STONE CARDS ---------- */
+  .parcel-head{display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:48px;}
+  .parcel-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:2px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  @media (max-width:900px){ .parcel-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:600px){ .parcel-grid{grid-template-columns:1fr;} }
+  .stone-card{
+    background:var(--surface); padding:32px 26px; position:relative;
+    transition:background 0.3s;
+  }
+  .stone-card:hover{background:var(--surface-2);}
+  .stone-card .lot{font-family:'IBM Plex Mono',monospace; font-size:0.7rem; color:var(--stone-dim); letter-spacing:0.06em;}
+  .stone-swatch{
+    width:100%; height:120px; margin:16px 0 20px;
+    clip-path:polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    position:relative; overflow:hidden;
+  }
+  .stone-card h3{font-size:1.3rem; margin-bottom:4px; color:var(--ivory);}
+  .stone-origin{font-size:0.85rem; color:var(--stone); font-style:italic; margin-bottom:16px;}
+  .spec-row{
+    display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace;
+    font-size:0.74rem; color:var(--stone); padding:6px 0; border-top:1px solid rgba(255,255,255,0.06);
+  }
+  .spec-row span:last-child{color:var(--ivory);}
+
+  /* ---------- MAKERS SECTION ---------- */
+  .makers{background:var(--surface); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .makers-grid{display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start;}
+  @media (max-width:860px){ .makers-grid{grid-template-columns:1fr; gap:44px;} }
+  .memo-list{display:flex; flex-direction:column; gap:0;}
+  .memo-item{
+    padding:24px 0; border-top:1px solid var(--line);
+    display:grid; grid-template-columns:70px 1fr; gap:20px;
+  }
+  .memo-item:last-child{border-bottom:1px solid var(--line);}
+  .memo-item .tag{font-family:'IBM Plex Mono',monospace; font-size:0.72rem; color:var(--gold); padding-top:3px;}
+  .memo-item h4{font-size:1.08rem; margin-bottom:6px; color:var(--ivory); font-weight:500;}
+  .memo-item p{font-size:0.9rem; color:var(--stone);}
+
+  .memo-card{
+    background:var(--ink); border:1px solid var(--line); clip-path:var(--facet); padding:40px;
+  }
+  .memo-card .eyebrow{margin-bottom:14px;}
+  .memo-card h3{font-size:1.6rem; margin-bottom:16px;}
+  .memo-card p{color:var(--stone); font-size:0.95rem; margin-bottom:28px;}
+  .memo-form{display:flex; flex-direction:column; gap:14px;}
+  .memo-form input, .memo-form select, .memo-form textarea{
+    background:var(--surface); border:1px solid var(--line); color:var(--ivory);
+    padding:13px 14px; font-family:'Inter',sans-serif; font-size:0.9rem; clip-path:var(--facet-sm);
+  }
+  .memo-form input:focus, .memo-form select:focus, .memo-form textarea:focus{outline:1px solid var(--gold); border-color:var(--gold);}
+  .memo-form label{font-size:0.72rem; color:var(--stone-dim); font-family:'IBM Plex Mono',monospace; letter-spacing:0.05em; margin-bottom:-8px;}
+
+  /* ---------- PROVENANCE (light section) ---------- */
+  .provenance{background:var(--paper); color:#1b1a14;}
+  .provenance .eyebrow{color:var(--ruby);}
+  .provenance .section-head p{color:#5d5847;}
+  .prov-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:rgba(0,0,0,0.12); border:1px solid rgba(0,0,0,0.12);}
+  @media (max-width:860px){ .prov-grid{grid-template-columns:repeat(2,1fr);} }
+  .prov-cell{background:var(--paper); padding:30px 26px;}
+  .prov-cell .num{font-family:'IBM Plex Mono',monospace; font-size:0.72rem; color:var(--ruby); letter-spacing:0.08em;}
+  .prov-cell h4{font-size:1.05rem; margin:10px 0 8px;}
+  .prov-cell p{font-size:0.87rem; color:#5d5847;}
+
+  /* ---------- SHIPPING ---------- */
+  .shipping-grid{display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center;}
+  @media (max-width:860px){ .shipping-grid{grid-template-columns:1fr;} }
+  .route-map{position:relative; aspect-ratio:4/3;}
+  .route-map svg{width:100%; height:100%;}
+  .ship-stats{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line); margin-top:36px;}
+  .ship-stat{background:var(--surface); padding:22px;}
+  .ship-stat strong{display:block; font-family:'Fraunces',serif; font-size:1.6rem; color:var(--gold-bright); font-weight:500;}
+  .ship-stat span{font-size:0.78rem; color:var(--stone);}
+
+  /* ---------- FEATURE STONE ---------- */
+  .feature{
+    background:linear-gradient(180deg, var(--ink) 0%, #14201c 100%);
+    border-top:1px solid var(--line);
+  }
+  .feature-grid{display:grid; grid-template-columns:0.8fr 1fr; gap:64px; align-items:center;}
+  @media (max-width:860px){ .feature-grid{grid-template-columns:1fr;} }
+  .feature-stone-visual{aspect-ratio:1/1.1; position:relative;}
+  .feature-stone-visual svg{width:100%; height:100%;}
+  .feature h2{font-size:clamp(1.9rem,3.4vw,2.8rem); margin:14px 0 20px;}
+  .feature p.desc{color:var(--stone); font-size:1rem; margin-bottom:28px; max-width:460px;}
+  .cert-table{display:flex; flex-direction:column; margin-bottom:32px;}
+  .cert-row{display:flex; justify-content:space-between; padding:11px 0; border-top:1px solid var(--line); font-family:'IBM Plex Mono',monospace; font-size:0.8rem;}
+  .cert-row:last-child{border-bottom:1px solid var(--line);}
+  .cert-row span:first-child{color:var(--stone-dim);}
+  .cert-row span:last-child{color:var(--gold-bright);}
+
+  /* ---------- TESTIMONIALS ---------- */
+  .testi-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--line); border:1px solid var(--line);}
+  @media (max-width:900px){ .testi-grid{grid-template-columns:1fr;} }
+  .testi-card{background:var(--surface); padding:34px 28px;}
+  .testi-card p.quote{font-family:'Fraunces',serif; font-style:italic; font-size:1.08rem; line-height:1.5; color:var(--ivory); margin-bottom:22px;}
+  .testi-who{font-family:'IBM Plex Mono',monospace; font-size:0.72rem; color:var(--stone); text-transform:uppercase; letter-spacing:0.05em;}
+  .testi-who b{color:var(--gold);}
+
+  /* ---------- NEWSLETTER ---------- */
+  .signup{
+    border-top:1px solid var(--line);
+    text-align:center;
+  }
+  .signup h2{font-size:clamp(1.8rem,3.4vw,2.6rem); margin-bottom:16px;}
+  .signup p{color:var(--stone); max-width:480px; margin:0 auto 32px;}
+  .signup-form{display:flex; gap:12px; justify-content:center; max-width:460px; margin:0 auto; flex-wrap:wrap;}
+  .signup-form input{
+    flex:1; min-width:220px; background:var(--surface); border:1px solid var(--line); color:var(--ivory);
+    padding:15px 18px; font-family:'Inter',sans-serif; clip-path:var(--facet-sm);
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--line); padding:60px 0 34px;}
+  .footer-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; margin-bottom:50px;}
+  @media (max-width:760px){ .footer-grid{grid-template-columns:1fr 1fr;} }
+  .footer-grid h5{font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--stone-dim); margin-bottom:16px;}
+  .footer-grid a{display:block; font-size:0.87rem; color:var(--stone); margin-bottom:10px; transition:color 0.2s;}
+  .footer-grid a:hover{color:var(--gold-bright);}
+  .footer-bottom{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+    border-top:1px solid var(--line); padding-top:24px; font-size:0.78rem; color:var(--stone-dim);
+  }
+
+  ::selection{background:var(--gold); color:var(--ink);}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 8L12 2L20 8L12 22L4 8Z" stroke="#c9a24b" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 8H20M8.5 8L12 2L15.5 8M8.5 8L12 22M15.5 8L12 22" stroke="#c9a24b" stroke-width="0.8" opacity="0.6"/></svg>
+      GEMCORNER
+    </div>
+    <div class="navlinks">
+      <a href="#parcel">This Week's Parcel</a>
+      <a href="#makers">For Makers</a>
+      <a href="#provenance">Provenance</a>
+      <a href="#shipping">Shipping</a>
+      <a href="#feature">The Vault</a>
+    </div>
+    <a href="#makers" class="nav-cta">Request on Memo</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap" style="display:contents;">
+    <div>
+      <p class="eyebrow">Est. sourcing from Mogok to Muzo</p>
+      <h1>Your corner of<br>the <em>gem trade.</em></h1>
+      <p class="lede">Loupe-clean stones, calibrated to spec, and sent on memo to benches and vaults in 40 countries. No middlemen between the mine and your mount.</p>
+      <div class="hero-ctas">
+        <a href="#parcel" class="btn-primary">Browse today's parcel</a>
+        <a href="#makers" class="btn-ghost">Talk to a stone buyer</a>
+      </div>
+    </div>
+    <div>
+      <div class="gem-stage" id="gemStage">
+        <svg viewBox="0 0 400 400" id="gemSvg">
+          <defs>
+            <radialGradient id="gbg" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#3a5f95" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#0d1210" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="200" cy="200" r="190" fill="url(#gbg)"/>
+          <!-- table -->
+          <polygon class="facet" data-cx="200" data-cy="120" points="150,90 250,90 230,150 170,150" fill="#4a7ab8" fill-opacity="0.55"/>
+          <!-- crown facets -->
+          <polygon class="facet" data-cx="120" data-cy="110" points="150,90 60,130 170,150" fill="#3a5f95" fill-opacity="0.4"/>
+          <polygon class="facet" data-cx="280" data-cy="110" points="250,90 340,130 230,150" fill="#5c8ac9" fill-opacity="0.4"/>
+          <polygon class="facet" data-cx="60" data-cy="160" points="60,130 20,200 170,150" fill="#345580" fill-opacity="0.45"/>
+          <polygon class="facet" data-cx="340" data-cy="160" points="340,130 380,200 230,150" fill="#6a97d1" fill-opacity="0.45"/>
+          <!-- girdle / pavilion -->
+          <polygon class="facet" data-cx="95" data-cy="230" points="20,200 170,150 200,320" fill="#2c4a72" fill-opacity="0.55"/>
+          <polygon class="facet" data-cx="305" data-cy="230" points="380,200 230,150 200,320" fill="#5578ac" fill-opacity="0.55"/>
+          <polygon class="facet" data-cx="170" data-cy="150" points="170,150 230,150 200,320" fill="#7fa4d8" fill-opacity="0.5"/>
+          <polygon class="facet" data-cx="145" data-cy="220" points="20,200 200,320 100,260" fill="#20385a" fill-opacity="0.6"/>
+          <polygon class="facet" data-cx="255" data-cy="220" points="380,200 200,320 300,260" fill="#4666930" fill-opacity="0.5"/>
+          <!-- pavilion tip -->
+          <polygon class="facet" data-cx="200" data-cy="300" points="100,260 200,320 300,260" fill="#16283f" fill-opacity="0.7"/>
+          <!-- outline -->
+          <polygon points="150,90 250,90 340,130 380,200 200,320 20,200 60,130" fill="none" stroke="#e3c572" stroke-width="1" opacity="0.5"/>
+          <line x1="150" y1="90" x2="60" y2="130" stroke="#e3c572" stroke-width="0.5" opacity="0.3"/>
+          <line x1="250" y1="90" x2="340" y2="130" stroke="#e3c572" stroke-width="0.5" opacity="0.3"/>
+          <line x1="20" y1="200" x2="200" y2="320" stroke="#e3c572" stroke-width="0.5" opacity="0.3"/>
+          <line x1="380" y1="200" x2="200" y2="320" stroke="#e3c572" stroke-width="0.5" opacity="0.3"/>
+        </svg>
+      </div>
+      <p class="hero-caption">MOVE YOUR CURSOR — SAPPHIRE, KASHMIR CUT, 4.12CT REFERENCE</p>
+    </div>
+  </div>
+</section>
+
+<div class="trustbar">
+  <div class="wrap">
+    <div class="trust-item"><strong>GIA · AIGS · GRS</strong>lab-certified on request</div>
+    <div class="trust-item"><strong>40+</strong>countries served</div>
+    <div class="trust-item"><strong>±0.02mm</strong>calibrated sizing</div>
+    <div class="trust-item"><strong>72hr</strong>memo turnaround</div>
+  </div>
+</div>
+
+<section id="parcel">
+  <div class="wrap">
+    <div class="parcel-head">
+      <div class="section-head" style="margin-bottom:0;">
+        <p class="eyebrow">Lot listing — updated Mondays</p>
+        <h2>This week's parcel</h2>
+        <p>Six lots pulled from the safe this morning. Availability reflects single-stone or matched-pair quantities — once a lot clears, it's gone.</p>
+      </div>
+    </div>
+    <div class="parcel-grid">
+
+      <div class="stone-card">
+        <div class="lot">LOT 214 — MOGOK, MYANMAR</div>
+        <div class="stone-swatch" style="background:radial-gradient(circle at 35% 30%, #d84f6a, #6e1626);"></div>
+        <h3>Pigeon's Blood Ruby</h3>
+        <div class="stone-origin">Unheated, oval mixed cut</div>
+        <div class="spec-row"><span>Carat</span><span>1.08 – 2.40ct</span></div>
+        <div class="spec-row"><span>Clarity</span><span>Loupe clean</span></div>
+        <div class="spec-row"><span>Available</span><span>6 stones</span></div>
+      </div>
+
+      <div class="stone-card">
+        <div class="lot">LOT 219 — MUZO, COLOMBIA</div>
+        <div class="stone-swatch" style="background:radial-gradient(circle at 35% 30%, #4dae7f, #123d29);"></div>
+        <h3>Trapiche Emerald</h3>
+        <div class="stone-origin">Minor oil, hexagonal slice</div>
+        <div class="spec-row"><span>Carat</span><span>0.90 – 1.60ct</span></div>
+        <div class="spec-row"><span>Clarity</span><span>Eye clean</span></div>
+        <div class="spec-row"><span>Available</span><span>3 stones</span></div>
+      </div>
+
+      <div class="stone-card">
+        <div class="lot">LOT 221 — ILAKAKA, MADAGASCAR</div>
+        <div class="stone-swatch" style="background:radial-gradient(circle at 35% 30%, #7db2e8, #1b3454);"></div>
+        <h3>Cornflower Sapphire</h3>
+        <div class="stone-origin">Unheated, cushion brilliant</div>
+        <div class="spec-row"><span>Carat</span><span>1.20 – 3.05ct</span></div>
+        <div class="spec-row"><span>Clarity</span><span>Loupe clean</span></div>
+        <div class="spec-row"><span>Available</span><span>4 stones</span></div>
+      </div>
+
+      <div class="stone-card">
+        <div class="lot">LOT 226 — MAHENGE, TANZANIA</div>
+        <div class="stone-swatch" style="background:radial-gradient(circle at 35% 30%, #d478b0, #5c1c46);"></div>
+        <h3>Neon Spinel</h3>
+        <div class="stone-origin">Untreated, radiant cut</div>
+        <div class="spec-row"><span>Carat</span><span>0.75 – 1.90ct</span></div>
+        <div class="spec-row"><span>Clarity</span><span>Loupe clean</span></div>
+        <div class="spec-row"><span>Available</span><span>8 stones</span></div>
+      </div>
+
+      <div class="stone-card">
+        <div class="lot">LOT 230 — PARAÍBA, BRAZIL</div>
+        <div class="stone-swatch" style="background:radial-gradient(circle at 35% 30%, #4fd6c4, #0f5148);"></div>
+        <h3>Paraíba Tourmaline</h3>
+        <div class="stone-origin">Copper-bearing, pear cut</div>
+        <div class="spec-row"><span>Carat</span><span>0.40 – 0.95ct</span></div>
+        <div class="spec-row"><span>Clarity</span><span>Eye clean</span></div>
+        <div class="spec-row"><span>Available</span><span>2 stones</span></div>
+      </div>
+
+      <div class="stone-card">
+        <div class="lot">LOT 233 — YOGO GULCH, USA</div>
+        <div class="stone-swatch" style="background:radial-gradient(circle at 35% 30%, #6a8fd6, #1c2e5c);"></div>
+        <h3>Yogo Sapphire Melee</h3>
+        <div class="stone-origin">Untreated, calibrated round</div>
+        <div class="spec-row"><span>Carat</span><span>0.02 – 0.05ct ea.</span></div>
+        <div class="spec-row"><span>Clarity</span><span>Commercial</span></div>
+        <div class="spec-row"><span>Available</span><span>120 stones</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="makers" id="makers">
+  <div class="wrap">
+    <div class="makers-grid">
+      <div>
+        <p class="eyebrow">For custom jewellery makers</p>
+        <h2 style="font-size:clamp(1.8rem,3vw,2.4rem); margin:12px 0 30px;">Built for the bench, not the showcase.</h2>
+        <div class="memo-list">
+          <div class="memo-item">
+            <div class="tag">calibrated</div>
+            <div><h4>Sizes that match your CAD file</h4><p>Every calibrated stone is cut to ±0.02mm so it drops straight into a pre-cast setting without a bench jeweler reaching for the file.</p></div>
+          </div>
+          <div class="memo-item">
+            <div class="tag">matched</div>
+            <div><h4>Pairs and suites, sourced together</h4><p>Earrings and eternity bands need stones cut from the same rough. We hold pairs back from the parcel until a maker claims them.</p></div>
+          </div>
+          <div class="memo-item">
+            <div class="tag">on memo</div>
+            <div><h4>Approve it in hand before you buy</h4><p>Request a stone on memo and it travels to your bench on a 5-day hold — settle the invoice only for what you keep.</p></div>
+          </div>
+          <div class="memo-item">
+            <div class="tag">rush</div>
+            <div><h4>72-hour turnaround on repeat orders</h4><p>Once we know your house's cut and clarity standard, reordering the same spec skips the sourcing queue entirely.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="memo-card">
+        <p class="eyebrow">Request a memo</p>
+        <h3>Send stones to your bench.</h3>
+        <p>Tell us the piece you're building and we'll pull matching lots from the safe — no obligation until you've seen them under your own light.</p>
+        <div class="memo-form">
+          <label>Studio or workshop name</label>
+          <input type="text" placeholder="e.g. Marlowe & Finch Jewellers">
+          <label>Stone type and rough spec</label>
+          <input type="text" placeholder="e.g. 2× 1ct matched sapphires, oval">
+          <label>Ship to</label>
+          <select><option>Select country</option><option>United States</option><option>United Kingdom</option><option>Pakistan</option><option>UAE</option><option>Australia</option><option>Other</option></select>
+          <label>Notes for the buyer</label>
+          <textarea rows="3" placeholder="Setting type, deadline, budget range..."></textarea>
+          <a href="#" class="btn-primary" style="text-align:center; margin-top:6px;" onclick="return false;">Request on memo</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="provenance" id="provenance">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Chain of custody</p>
+      <h2>Mine to mount, on the record.</h2>
+      <p>Every parcel carries its own paper trail. We name the mine, not just the region — and back it with lab paper when a stone's value calls for one.</p>
+    </div>
+    <div class="prov-grid">
+      <div class="prov-cell">
+        <div class="num">§ ORIGIN</div>
+        <h4>Named at the mine</h4>
+        <p>Lot sheets record the specific mine or river claim — Mogok, Muzo, Ilakaka — not a generalised country of origin.</p>
+      </div>
+      <div class="prov-cell">
+        <div class="num">§ COMPLIANCE</div>
+        <h4>Kimberley & OECD aligned</h4>
+        <p>Diamond parcels move under Kimberley Process certification; coloured stone buyers follow OECD due-diligence guidance.</p>
+      </div>
+      <div class="prov-cell">
+        <div class="num">§ GRADING</div>
+        <h4>Independent lab reports</h4>
+        <p>Stones over 1ct or of notable rarity ship with GIA, AIGS, or GRS paper — we don't grade our own inventory.</p>
+      </div>
+      <div class="prov-cell">
+        <div class="num">§ TREATMENT</div>
+        <h4>Disclosed, never assumed</h4>
+        <p>Heat, oil, and fill are stated on every lot sheet in plain terms — "unheated" means the lab confirmed it, not that we skipped the question.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="shipping">
+  <div class="wrap">
+    <div class="shipping-grid">
+      <div>
+        <p class="eyebrow">Worldwide, insured, tracked</p>
+        <h2 style="font-size:clamp(1.8rem,3vw,2.4rem); margin:12px 0 20px;">Shipped the way stones should travel.</h2>
+        <p style="color:var(--stone); max-width:440px;">Every parcel leaves the safe in a sealed, GPS-tracked case, insured door-to-door at full declared value. Customs paperwork and duty are handled before the courier ever knocks.</p>
+        <div class="ship-stats">
+          <div class="ship-stat"><strong>100%</strong><span>insured in transit</span></div>
+          <div class="ship-stat"><strong>2–5 days</strong><span>average delivery window</span></div>
+          <div class="ship-stat"><strong>0</strong><span>customs surprises — duty pre-cleared</span></div>
+          <div class="ship-stat"><strong>24/7</strong><span>tracked chain of custody</span></div>
+        </div>
+      </div>
+      <div class="route-map">
+        <svg viewBox="0 0 500 380">
+          <g stroke="#c9a24b" stroke-width="1" fill="none" opacity="0.45">
+            <path d="M100,150 Q220,60 380,120" stroke-dasharray="3 5"/>
+            <path d="M100,150 Q200,220 340,260" stroke-dasharray="3 5"/>
+            <path d="M100,150 Q250,180 420,200" stroke-dasharray="3 5"/>
+          </g>
+          <circle cx="100" cy="150" r="6" fill="#c9a24b"/>
+          <circle cx="100" cy="150" r="14" fill="none" stroke="#c9a24b" opacity="0.4"/>
+          <text x="70" y="130" fill="#948f7d" font-family="IBM Plex Mono" font-size="10">SAFE — KARACHI</text>
+          <circle cx="380" cy="120" r="4" fill="#e3c572"/>
+          <text x="360" y="105" fill="#948f7d" font-family="IBM Plex Mono" font-size="9">LONDON</text>
+          <circle cx="340" cy="260" r="4" fill="#e3c572"/>
+          <text x="320" y="278" fill="#948f7d" font-family="IBM Plex Mono" font-size="9">SYDNEY</text>
+          <circle cx="420" cy="200" r="4" fill="#e3c572"/>
+          <text x="400" y="188" fill="#948f7d" font-family="IBM Plex Mono" font-size="9">TOKYO</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="feature" id="feature">
+  <div class="wrap">
+    <div class="feature-grid">
+      <div class="feature-stone-visual">
+        <svg viewBox="0 0 300 340">
+          <defs>
+            <linearGradient id="pgrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e89a52"/>
+              <stop offset="50%" stop-color="#d6607a"/>
+              <stop offset="100%" stop-color="#7a2540"/>
+            </linearGradient>
+          </defs>
+          <polygon points="150,20 210,60 230,140 150,320 70,140 90,60" fill="url(#pgrad)" fill-opacity="0.85"/>
+          <polygon points="150,20 210,60 150,140 90,60" fill="#f0b077" fill-opacity="0.5"/>
+          <polygon points="70,140 150,140 150,320" fill="#8a2c4a" fill-opacity="0.5"/>
+          <polygon points="230,140 150,140 150,320" fill="#c9557a" fill-opacity="0.4"/>
+          <polygon points="150,20 210,60 230,140 150,320 70,140 90,60" fill="none" stroke="#e3c572" stroke-width="1" opacity="0.6"/>
+          <line x1="90" y1="60" x2="150" y2="140" stroke="#e3c572" stroke-width="0.5" opacity="0.4"/>
+          <line x1="210" y1="60" x2="150" y2="140" stroke="#e3c572" stroke-width="0.5" opacity="0.4"/>
+          <line x1="70" y1="140" x2="230" y2="140" stroke="#e3c572" stroke-width="0.5" opacity="0.4"/>
+        </svg>
+      </div>
+      <div>
+        <p class="eyebrow">This month's find — one of one</p>
+        <h2>The Ratnapura Padparadscha</h2>
+        <p class="desc">Pulled from a single gem-gravel pit outside Ratnapura, this 6.14ct cushion carries the exact salmon-pink-orange balance that defines a true padparadscha — confirmed, not assumed, by GRS. It's sold once, to one maker or one collection.</p>
+        <div class="cert-table">
+          <div class="cert-row"><span>Weight</span><span>6.14ct</span></div>
+          <div class="cert-row"><span>Origin</span><span>Ratnapura, Sri Lanka</span></div>
+          <div class="cert-row"><span>Treatment</span><span>Unheated (GRS confirmed)</span></div>
+          <div class="cert-row"><span>Cut</span><span>Cushion mixed</span></div>
+          <div class="cert-row"><span>Report</span><span>GRS 2026-0417</span></div>
+        </div>
+        <a href="#" class="btn-primary" onclick="return false;">Enquire on this stone</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">From the trade</p>
+      <h2>What the bench says.</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <p class="quote">"I've stopped calling three suppliers before a commission. Gemcorner sends the matched pair, calibrated, and it's never once needed re-cutting."</p>
+        <div class="testi-who"><b>Naila Farooqi</b> — Bench Jeweller, Lahore</div>
+      </div>
+      <div class="testi-card">
+        <p class="quote">"The lot sheets tell you what actually matters — mine, treatment, clarity in plain words. No guessing what 'good quality' means."</p>
+        <div class="testi-who"><b>Marcus Oduya</b> — Studio Owner, Nairobi</div>
+      </div>
+      <div class="testi-card">
+        <p class="quote">"I collect origin-specific sapphires. Getting a named mine and a lab report on every stone, not just the expensive ones, is rare in this trade."</p>
+        <div class="testi-who"><b>Elin Kowalczyk</b> — Private Collector, Warsaw</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="signup">
+  <div class="wrap">
+    <h2>Get first look at the parcel.</h2>
+    <p>Monday lot sheets, before the good stones clear. No spam, no reselling your details.</p>
+    <div class="signup-form">
+      <input type="email" placeholder="your@studio.com">
+      <a href="#" class="btn-primary" onclick="return false;">Join the corner list</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom:14px;">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 8L12 2L20 8L12 22L4 8Z" stroke="#c9a24b" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          GEMCORNER
+        </div>
+        <p style="color:var(--stone); font-size:0.87rem; max-width:260px;">Coloured stones, sourced at origin, sold to the trade and the collectors who love it.</p>
+      </div>
+      <div>
+        <h5>Shop</h5>
+        <a href="#parcel">This Week's Parcel</a>
+        <a href="#feature">The Vault</a>
+        <a href="#makers">Custom Sourcing</a>
+      </div>
+      <div>
+        <h5>Trade</h5>
+        <a href="#makers">Request on Memo</a>
+        <a href="#provenance">Provenance</a>
+        <a href="#shipping">Shipping & Duty</a>
+      </div>
+      <div>
+        <h5>Company</h5>
+        <a href="#">About Gemcorner</a>
+        <a href="#">Journal</a>
+        <a href="#">Contact a Buyer</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Gemcorner. Karachi · London · Bangkok.</span>
+      <span>gemcorner.com</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Hero gem: light sweep follows cursor
+  const stage = document.getElementById('gemStage');
+  const facets = document.querySelectorAll('.facet');
+  if (stage) {
+    stage.addEventListener('mousemove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      const mx = ((e.clientX - rect.left) / rect.width) * 400;
+      const my = ((e.clientY - rect.top) / rect.height) * 400;
+      facets.forEach(f => {
+        const cx = parseFloat(f.dataset.cx);
+        const cy = parseFloat(f.dataset.cy);
+        const dist = Math.hypot(mx - cx, my - cy);
+        const intensity = Math.max(0, 1 - dist / 220);
+        f.style.fillOpacity = 0.35 + intensity * 0.55;
+      });
+    });
+    stage.addEventListener('mouseleave', () => {
+      facets.forEach(f => { f.style.fillOpacity = ''; });
+    });
+  }
+</script>
+
+</body>
+</html>
